@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Mi perfil')}"></head>
+<body>
+<nav th:replace="~{fragments :: navbar}"></nav>
+<main class="container py-4" style="max-width: 760px">
+    <div th:replace="~{fragments :: alertas}"></div>
+    <h1 class="h4">Mi perfil</h1>
+    <p class="text-muted">Estos datos aparecen en el encabezado y la firma de tus cotizaciones en PDF.</p>
+
+    <div class="card border-0 shadow-sm">
+        <div class="card-body p-4">
+            <form th:action="@{/perfil}" th:object="${form}" method="post" novalidate class="row g-3">
+                <div class="col-12">
+                    <label class="form-label">Correo (usuario)</label>
+                    <input class="form-control" th:value="${email}" disabled>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label" for="nombre">Nombre completo *</label>
+                    <input class="form-control" th:field="*{nombre}" th:errorclass="is-invalid">
+                    <div class="invalid-feedback" th:errors="*{nombre}"></div>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label" for="profesion">Profesión</label>
+                    <input class="form-control" th:field="*{profesion}">
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label" for="documento">Documento / NIT</label>
+                    <input class="form-control" th:field="*{documento}">
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label" for="telefono">Teléfono</label>
+                    <input class="form-control" th:field="*{telefono}">
+                </div>
+                <div class="col-md-8">
+                    <label class="form-label" for="direccion">Dirección</label>
+                    <input class="form-control" th:field="*{direccion}">
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label" for="ciudad">Ciudad</label>
+                    <input class="form-control" th:field="*{ciudad}">
+                </div>
+                <div class="col-12 text-end">
+                    <button class="btn btn-primario" type="submit"><i class="bi bi-save"></i> Guardar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</main>
+<th:block th:replace="~{fragments :: scripts}"></th:block>
+</body>
+</html>

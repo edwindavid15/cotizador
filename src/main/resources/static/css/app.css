@@ -1,0 +1,40 @@
+:root {
+    --primario: #1e4078;
+    --primario-oscuro: #163059;
+}
+
+body { background: #f4f6fa; }
+
+.bg-primario { background: var(--primario) !important; }
+
+.btn-primario {
+    background: var(--primario);
+    border-color: var(--primario);
+    color: #fff;
+}
+.btn-primario:hover, .btn-primario:focus {
+    background: var(--primario-oscuro);
+    border-color: var(--primario-oscuro);
+    color: #fff;
+}
+
+a { color: var(--primario); }
+
+.auth-bg { background: linear-gradient(135deg, #e8eef8 0%, #f4f6fa 100%); }
+
+.logo-circulo {
+    width: 64px; height: 64px; margin: 0 auto;
+    border-radius: 50%;
+    background: var(--primario); color: #fff;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.8rem;
+}
+
+.card-header { border-bottom: 1px solid #edf0f5; }
+
+.estado-borrador  { background: #6c757d; }
+.estado-enviada   { background: #0d6efd; }
+.estado-aceptada  { background: #198754; }
+.estado-rechazada { background: #dc3545; }
+
+.texto-multilinea { white-space: pre-line; }

@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Mis cotizaciones')}"></head>
+<body>
+<nav th:replace="~{fragments :: navbar}"></nav>
+<main class="container py-4">
+    <div th:replace="~{fragments :: alertas}"></div>
+
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <h1 class="h4 mb-0">Mis cotizaciones</h1>
+        <a class="btn btn-primario" th:href="@{/cotizaciones/nueva}"><i class="bi bi-plus-lg"></i> Nueva cotización</a>
+    </div>
+
+    <form class="mb-3" th:action="@{/cotizaciones}" method="get">
+        <div class="input-group">
+            <span class="input-group-text"><i class="bi bi-search"></i></span>
+            <input class="form-control" name="q" th:value="${q}" placeholder="Buscar por cliente o título">
+            <button class="btn btn-outline-secondary" type="submit">Buscar</button>
+        </div>
+    </form>
+
+    <div th:if="${#lists.isEmpty(cotizaciones)}" class="card border-0 shadow-sm">
+        <div class="card-body text-center py-5 text-muted">
+            <i class="bi bi-inbox fs-1"></i>
+            <p class="mt-2 mb-3" th:text="${q != null and q != ''} ? 'No hay resultados para tu búsqueda.' : 'Aún no tienes cotizaciones.'"></p>
+            <a class="btn btn-primario" th:href="@{/cotizaciones/nueva}">Crear la primera</a>
+        </div>
+    </div>
+
+    <div th:unless="${#lists.isEmpty(cotizaciones)}" class="card border-0 shadow-sm">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                <tr>
+                    <th>Código</th>
+                    <th>Cliente</th>
+                    <th class="d-none d-md-table-cell">Título</th>
+                    <th class="d-none d-sm-table-cell">Emisión</th>
+                    <th>Estado</th>
+                    <th class="text-end">Total</th>
+                    <th class="text-end">Acciones</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="c : ${cotizaciones}">
+                    <td><a class="fw-semibold" th:href="@{/cotizaciones/{id}(id=${c.id})}" th:text="${c.codigo}">COT-0001</a></td>
+                    <td th:text="${c.clienteNombre}">Cliente</td>
+                    <td class="d-none d-md-table-cell text-muted" th:text="${c.titulo}">Título</td>
+                    <td class="d-none d-sm-table-cell" th:text="${@fmt.fecha(c.fechaEmision)}">01/01/2026</td>
+                    <td><span class="badge" th:classappend="'estado-' + ${#strings.toLowerCase(c.estado.name())}" th:text="${c.estado.etiqueta}">Borrador</span></td>
+                    <td class="text-end fw-semibold" th:text="${@fmt.moneda(c.total)}">$ 0</td>
+                    <td class="text-end text-nowrap">
+                        <a class="btn btn-sm btn-outline-danger" title="Descargar PDF" th:href="@{/cotizaciones/{id}/pdf(id=${c.id})}"><i class="bi bi-file-earmark-pdf"></i></a>
+                        <a class="btn btn-sm btn-outline-secondary" title="Editar" th:href="@{/cotizaciones/{id}/editar(id=${c.id})}"><i class="bi bi-pencil"></i></a>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</main>
+<th:block th:replace="~{fragments :: scripts}"></th:block>
+</body>
+</html>

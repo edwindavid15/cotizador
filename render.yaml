@@ -1,0 +1,38 @@
+# Blueprint de Render: crea la base de datos PostgreSQL y el servicio web
+# y los conecta automaticamente. Render lee este archivo desde la raiz del repo.
+databases:
+  - name: cotizador-db
+    plan: free
+    region: virginia
+    databaseName: cotizador
+    user: cotizador
+
+services:
+  - type: web
+    name: cotizador
+    runtime: docker
+    plan: free
+    region: virginia
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /health
+    envVars:
+      - key: DB_HOST
+        fromDatabase:
+          name: cotizador-db
+          property: host
+      - key: DB_PORT
+        fromDatabase:
+          name: cotizador-db
+          property: port
+      - key: DB_NAME
+        fromDatabase:
+          name: cotizador-db
+          property: database
+      - key: DB_USER
+        fromDatabase:
+          name: cotizador-db
+          property: user
+      - key: DB_PASSWORD
+        fromDatabase:
+          name: cotizador-db
+          property: password

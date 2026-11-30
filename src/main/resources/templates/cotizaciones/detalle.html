@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head(${c.codigo})}"></head>
+<body>
+<nav th:replace="~{fragments :: navbar}"></nav>
+<main class="container py-4">
+    <div th:replace="~{fragments :: alertas}"></div>
+
+    <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
+        <div>
+            <a class="small text-decoration-none" th:href="@{/cotizaciones}"><i class="bi bi-arrow-left"></i> Mis cotizaciones</a>
+            <h1 class="h4 mb-1 mt-1">
+                <span th:text="${c.codigo}">COT-0001</span>
+                <span class="badge fs-6 align-middle" th:classappend="'estado-' + ${#strings.toLowerCase(c.estado.name())}"
+                      th:text="${c.estado.etiqueta}">Borrador</span>
+            </h1>
+            <div class="text-muted" th:text="${c.titulo}">Título</div>
+        </div>
+        <div class="d-flex flex-wrap gap-2">
+            <a class="btn btn-danger" th:href="@{/cotizaciones/{id}/pdf(id=${c.id})}">
+                <i class="bi bi-download"></i> Descargar PDF
+            </a>
+            <a class="btn btn-outline-danger" target="_blank" th:href="@{/cotizaciones/{id}/pdf(id=${c.id},ver=1)}">
+                <i class="bi bi-eye"></i> Ver PDF
+            </a>
+            <a class="btn btn-outline-secondary" th:href="@{/cotizaciones/{id}/editar(id=${c.id})}">
+                <i class="bi bi-pencil"></i> Editar
+            </a>
+            <form th:action="@{/cotizaciones/{id}/eliminar(id=${c.id})}" method="post"
+                  onsubmit="return confirm('¿Eliminar esta cotización? No se puede deshacer.');">
+                <button class="btn btn-outline-danger" type="submit"><i class="bi bi-trash"></i></button>
+            </form>
+        </div>
+    </div>
+
+    <div class="row g-3">
+        <div class="col-lg-8">
+            <div class="card border-0 shadow-sm mb-3">
+                <div class="card-header bg-white fw-semibold">Cliente</div>
+                <div class="card-body row g-2 small">
+                    <div class="col-md-6"><span class="text-muted d-block">Nombre</span><span th:text="${c.clienteNombre}"></span></div>
+                    <div class="col-md-6"><span class="text-muted d-block">Documento / NIT</span><span th:text="${c.clienteDocumento ?: '-'}"></span></div>
+                    <div class="col-md-6"><span class="text-muted d-block">Correo</span><span th:text="${c.clienteEmail ?: '-'}"></span></div>
+                    <div class="col-md-6"><span class="text-muted d-block">Teléfono</span><span th:text="${c.clienteTelefono ?: '-'}"></span></div>
+                    <div class="col-12"><span class="text-muted d-block">Dirección</span><span th:text="${c.clienteDireccion ?: '-'}"></span></div>
+                </div>
+            </div>
+
+            <div class="card border-0 shadow-sm mb-3">
+                <div class="card-header bg-white fw-semibold">Ítems</div>
+                <div class="table-responsive">
+                    <table class="table mb-0 align-middle">
+                        <thead class="table-light">
+                        <tr><th>#</th><th>Descripción</th><th>Unidad</th><th class="text-end">Cant.</th>
+                            <th class="text-end">Vr. unitario</th><th class="text-end">Subtotal</th></tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="i : ${c.items}">
+                            <td th:text="${i.orden}"></td>
+                            <td th:text="${i.descripcion}"></td>
+                            <td th:text="${i.unidad ?: '-'}"></td>
+                            <td class="text-end" th:text="${@fmt.numero(i.cantidad)}"></td>
+                            <td class="text-end" th:text="${@fmt.moneda(i.precioUnitario)}"></td>
+                            <td class="text-end fw-semibold" th:text="${@fmt.moneda(i.subtotal)}"></td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="card border-0 shadow-sm" th:if="${c.formaPago != null or c.observaciones != null}">
+                <div class="card-header bg-white fw-semibold">Condiciones</div>
+                <div class="card-body small">
+                    <p th:if="${c.formaPago}"><strong>Forma de pago:</strong> <span th:text="${c.formaPago}"></span></p>
+                    <p class="mb-0 texto-multilinea" th:if="${c.observaciones}" th:text="${c.observaciones}"></p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="card border-0 shadow-sm mb-3">
+                <div class="card-body small">
+                    <div class="d-flex justify-content-between"><span class="text-muted">Emisión</span><span th:text="${@fmt.fecha(c.fechaEmision)}"></span></div>
+                    <div class="d-flex justify-content-between"><span class="text-muted">Válida hasta</span><span th:text="${@fmt.fecha(c.fechaValidez)}"></span></div>
+                </div>
+            </div>
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-white fw-semibold">Totales</div>
+                <div class="card-body">
+                    <table class="table table-sm mb-0">
+                        <tr><td>Subtotal</td><td class="text-end" th:text="${@fmt.moneda(c.subtotal)}"></td></tr>
+                        <tr><td>Descuento (<span th:text="${@fmt.numero(c.descuentoPorcentaje)}"></span>%)</td>
+                            <td class="text-end text-danger" th:text="'- ' + ${@fmt.moneda(c.descuentoValor)}"></td></tr>
+                        <tr><td>IVA (<span th:text="${@fmt.numero(c.ivaPorcentaje)}"></span>%)</td>
+                            <td class="text-end" th:text="${@fmt.moneda(c.ivaValor)}"></td></tr>
+                        <tr class="fs-5 fw-bold"><td>Total</td><td class="text-end" th:text="${@fmt.moneda(c.total)}"></td></tr>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+<th:block th:replace="~{fragments :: scripts}"></th:block>
+</body>
+</html>

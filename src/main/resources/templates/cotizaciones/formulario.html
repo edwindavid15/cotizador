@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head(${id == null ? 'Nueva cotización' : 'Editar cotización'})}"></head>
+<body>
+<nav th:replace="~{fragments :: navbar}"></nav>
+<main class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h1 class="h4 mb-0" th:text="${id == null} ? 'Nueva cotización' : 'Editar ' + ${codigo}">Nueva cotización</h1>
+        <a class="btn btn-link" th:href="${id == null} ? @{/cotizaciones} : @{/cotizaciones/{i}(i=${id})}">Cancelar</a>
+    </div>
+
+    <form th:action="${id == null} ? @{/cotizaciones} : @{/cotizaciones/{i}(i=${id})}"
+          th:object="${form}" method="post" id="formCotizacion" novalidate>
+
+        <div th:if="${#fields.hasErrors('*')}" class="alert alert-danger">
+            Revisa los campos marcados en rojo.
+        </div>
+
+        <!-- Datos generales -->
+        <div class="card border-0 shadow-sm mb-3">
+            <div class="card-header bg-white fw-semibold"><i class="bi bi-info-circle"></i> Datos generales</div>
+            <div class="card-body row g-3">
+                <div class="col-md-6">
+                    <label class="form-label" for="titulo">Título / asunto *</label>
+                    <input class="form-control" th:field="*{titulo}" th:errorclass="is-invalid"
+                           placeholder="Ej: Diseño de planos para remodelación">
+                    <div class="invalid-feedback" th:errors="*{titulo}"></div>
+                </div>
+                <div class="col-6 col-md-2">
+                    <label class="form-label" for="fechaEmision">Emisión *</label>
+                    <input class="form-control" type="date" th:field="*{fechaEmision}" th:errorclass="is-invalid">
+                    <div class="invalid-feedback" th:errors="*{fechaEmision}"></div>
+                </div>
+                <div class="col-6 col-md-2">
+                    <label class="form-label" for="fechaValidez">Válida hasta *</label>
+                    <input class="form-control" type="date" th:field="*{fechaValidez}" th:errorclass="is-invalid">
+                    <div class="invalid-feedback" th:errors="*{fechaValidez}"></div>
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label" for="estado">Estado</label>
+                    <select class="form-select" th:field="*{estado}">
+                        <option th:each="e : ${estados}" th:value="${e}" th:text="${e.etiqueta}"></option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <!-- Cliente -->
+        <div class="card border-0 shadow-sm mb-3">
+            <div class="card-header bg-white fw-semibold"><i class="bi bi-person"></i> Cliente</div>
+            <div class="card-body row g-3">
+                <div class="col-md-6">
+                    <label class="form-label" for="clienteNombre">Nombre o razón social *</label>
+                    <input class="form-control" th:field="*{clienteNombre}" th:errorclass="is-invalid">
+                    <div class="invalid-feedback" th:errors="*{clienteNombre}"></div>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label" for="clienteDocumento">Documento / NIT</label>
+                    <input class="form-control" th:field="*{clienteDocumento}">
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label" for="clienteEmail">Correo</label>
+                    <input class="form-control" type="email" th:field="*{clienteEmail}" th:errorclass="is-invalid">
+                    <div class="invalid-feedback" th:errors="*{clienteEmail}"></div>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label" for="clienteTelefono">Teléfono</label>
+                    <input class="form-control" th:field="*{clienteTelefono}">
+                </div>
+                <div class="col-md-5">
+                    <label class="form-label" for="clienteDireccion">Dirección</label>
+                    <input class="form-control" th:field="*{clienteDireccion}">
+                </div>
+            </div>
+        </div>
+
+        <!-- Items -->
+        <div class="card border-0 shadow-sm mb-3">
+            <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                <span class="fw-semibold"><i class="bi bi-list-check"></i> Productos / servicios</span>
+                <button type="button" class="btn btn-sm btn-outline-primary" id="btnAgregar">
+                    <i class="bi bi-plus-lg"></i> Agregar ítem
+                </button>
+            </div>
+            <div class="card-body">
+                <div th:if="${#fields.hasErrors('items')}" class="alert alert-danger py-2" th:errors="*{items}"></div>
+                <div class="table-responsive">
+                    <table class="table align-middle mb-0" id="tablaItems">
+                        <thead class="table-light">
+                        <tr>
+                            <th style="min-width:240px">Descripción *</th>
+                            <th style="width:110px">Unidad</th>
+                            <th style="width:110px">Cantidad *</th>
+                            <th style="width:160px">Vr. unitario *</th>
+                            <th style="width:150px" class="text-end">Subtotal</th>
+                            <th style="width:50px"></th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr class="fila-item" th:each="item, st : *{items}">
+                            <td>
+                                <input class="form-control form-control-sm" data-campo="descripcion"
+                                       th:field="*{items[__${st.index}__].descripcion}" th:errorclass="is-invalid">
+                                <div class="invalid-feedback" th:errors="*{items[__${st.index}__].descripcion}"></div>
+                            </td>
+                            <td>
+                                <input class="form-control form-control-sm" data-campo="unidad" placeholder="und, h, m²"
+                                       th:field="*{items[__${st.index}__].unidad}">
+                            </td>
+                            <td>
+                                <input class="form-control form-control-sm calc" type="number" step="0.01" min="0.01"
+                                       data-campo="cantidad" th:field="*{items[__${st.index}__].cantidad}" th:errorclass="is-invalid">
+                                <div class="invalid-feedback" th:errors="*{items[__${st.index}__].cantidad}"></div>
+                            </td>
+                            <td>
+                                <input class="form-control form-control-sm calc" type="number" step="any" min="0"
+                                       data-campo="precioUnitario" th:field="*{items[__${st.index}__].precioUnitario}" th:errorclass="is-invalid">
+                                <div class="invalid-feedback" th:errors="*{items[__${st.index}__].precioUnitario}"></div>
+                            </td>
+                            <td class="text-end fw-semibold subtotal-item">$ 0</td>
+                            <td class="text-end">
+                                <button type="button" class="btn btn-sm btn-outline-danger btn-quitar" title="Quitar">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="row g-3">
+            <!-- Condiciones -->
+            <div class="col-lg-7">
+                <div class="card border-0 shadow-sm h-100">
+                    <div class="card-header bg-white fw-semibold"><i class="bi bi-card-text"></i> Condiciones</div>
+                    <div class="card-body">
+                        <div class="mb-3">
+                            <label class="form-label" for="formaPago">Forma de pago</label>
+                            <input class="form-control" th:field="*{formaPago}" placeholder="Ej: 50% anticipo, 50% contra entrega">
+                        </div>
+                        <div>
+                            <label class="form-label" for="observaciones">Observaciones</label>
+                            <textarea class="form-control" rows="4" th:field="*{observaciones}"
+                                      placeholder="Tiempos de entrega, garantías, qué incluye y qué no..."></textarea>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- Totales -->
+            <div class="col-lg-5">
+                <div class="card border-0 shadow-sm h-100">
+                    <div class="card-header bg-white fw-semibold"><i class="bi bi-calculator"></i> Totales</div>
+                    <div class="card-body">
+                        <div class="row g-2 mb-3">
+                            <div class="col-6">
+                                <label class="form-label small" for="descuentoPorcentaje">Descuento %</label>
+                                <input class="form-control calc" type="number" step="0.01" min="0" max="100"
+                                       th:field="*{descuentoPorcentaje}" th:errorclass="is-invalid">
+                                <div class="invalid-feedback" th:errors="*{descuentoPorcentaje}"></div>
+                            </div>
+                            <div class="col-6">
+                                <label class="form-label small" for="ivaPorcentaje">IVA %</label>
+                                <input class="form-control calc" type="number" step="0.01" min="0" max="100"
+                                       th:field="*{ivaPorcentaje}" th:errorclass="is-invalid">
+                                <div class="invalid-feedback" th:errors="*{ivaPorcentaje}"></div>
+                            </div>
+                        </div>
+                        <table class="table table-sm mb-0">
+                            <tr><td>Subtotal</td><td class="text-end" id="tSubtotal">$ 0</td></tr>
+                            <tr><td>Descuento</td><td class="text-end text-danger" id="tDescuento">$ 0</td></tr>
+                            <tr><td>IVA</td><td class="text-end" id="tIva">$ 0</td></tr>
+                            <tr class="fs-5 fw-bold"><td>Total</td><td class="text-end" id="tTotal">$ 0</td></tr>
+                        </table>
+                        <p class="form-text mb-0">Los valores se recalculan en el servidor al guardar.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="d-flex justify-content-end gap-2 mt-4">
+            <a class="btn btn-outline-secondary" th:href="${id == null} ? @{/cotizaciones} : @{/cotizaciones/{i}(i=${id})}">Cancelar</a>
+            <button class="btn btn-primario px-4" type="submit"><i class="bi bi-save"></i> Guardar cotización</button>
+        </div>
+    </form>
+</main>
+<th:block th:replace="~{fragments :: scripts}"></th:block>
+<script th:src="@{/js/cotizacion.js}"></script>
+</body>
+</html>
